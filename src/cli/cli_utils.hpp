@@ -715,6 +715,17 @@ public:
      */
     static otError ParseJoinerDiscerner(Arg &aArg, otJoinerDiscerner &aDiscerner);
 
+    /**
+     * Parses a hexadecimal payload string and appends the content to a message buffer.
+     *
+     * @param[in]  aMessage       The message buffer to append the content to.
+     * @param[out] aHexString     The hexadecimal string to parse.
+     *
+     * @retval OT_ERROR_NONE           The argument was parsed successfully.
+     * @retval OT_ERROR_INVALID_ARGS   The argument is empty or does not contain a valid configuration.
+     */
+    static otError PrepareHexStringPayload(otMessage &aMessage, const char *aHexString);
+
 #if OPENTHREAD_CONFIG_BORDER_ROUTER_ENABLE
     /**
      * Parses the argument as a Border Router configuration.

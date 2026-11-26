@@ -734,8 +734,8 @@ const char *SecureSession::StateToString(State aState)
 //---------------------------------------------------------------------------------------------------------------------
 // SecureTransport
 
-SecureTransport::SecureTransport(Instance &aInstance, LinkSecurityMode aLayerTwoSecurity, bool aDatagramTransport)
-    : mLayerTwoSecurity(aLayerTwoSecurity)
+SecureTransport::SecureTransport(Instance &aInstance, LinkSecurityMode aLinkSecurity, bool aDatagramTransport)
+    : mLinkSecurityEnabled(aLinkSecurity)
     , mDatagramTransport(aDatagramTransport)
     , mIsOpen(false)
     , mIsClosing(false)
@@ -805,6 +805,18 @@ Error SecureTransport::SetMaxConnectionAttempts(uint16_t aMaxAttempts, AutoClose
 
     mMaxConnectionAttempts = aMaxAttempts;
     mAutoCloseCallback.Set(aCallback, aContext);
+
+exit:
+    return error;
+}
+
+Error SecureTransport::SetLinkSecurityEnabled(bool aLinkSecurityEnabled)
+{
+    Error error = kErrorNone;
+
+    VerifyOrExit(!mIsOpen, error = kErrorInvalidState);
+
+    mLinkSecurityEnabled = aLinkSecurityEnabled;
 
 exit:
     return error;
@@ -938,7 +950,7 @@ int SecureTransport::Transmit(const unsigned char    *aBuf,
 
     SuccessOrExit(error = mSocket.NewMessage(message));
     message->SetSubType(aMessageSubType);
-    message->SetLinkSecurityEnabled(mLayerTwoSecurity);
+    message->SetLinkSecurityEnabled(mLinkSecurityEnabled);
 
     SuccessOrExit(error = message->AppendBytes(aBuf, static_cast<uint16_t>(aLength)));
 

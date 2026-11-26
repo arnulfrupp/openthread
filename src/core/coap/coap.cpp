@@ -207,7 +207,10 @@ OwnedPtr<Message> CoapBase::AllocateAndInitResponse(Message::Priority aPriority,
     Error             error;
     OwnedPtr<Message> message;
 
-    SuccessOrExit(error = NewMessage(Message::Settings(aPriority), message));
+    SuccessOrExit(
+        error = NewMessage(
+            Message::Settings(aRequest.IsLinkSecurityEnabled() ? kWithLinkSecurity : kNoLinkSecurity, aPriority),
+            message));
     SuccessOrExit(error = message->InitAsResponse(kTypeAck, kCodeChanged, aRequest));
     SuccessOrExit(error = message->AppendPayloadMarker());
 
@@ -404,7 +407,7 @@ Error CoapBase::SendEmptyMessage(Type aType, const Msg &aRxMsg)
         ExitNow(error = kErrorInvalidArgs);
     }
 
-    SuccessOrExit(error = NewMessage(message));
+    SuccessOrExit(error = NewMessageWithLinkSecurity(aRxMsg.mMessage.IsLinkSecurityEnabled(), message));
 
     SuccessOrExit(error = message->Init(aType, kCodeEmpty, aRxMsg.GetMessageId()));
     SuccessOrExit(error = Transmit(*message, aRxMsg.mMessageInfo));
@@ -421,7 +424,7 @@ Error CoapBase::SendResponse(Message::Code aCode, const Msg &aRxMsg)
 
     VerifyOrExit(aRxMsg.IsRequest(), error = kErrorInvalidArgs);
 
-    SuccessOrExit(error = NewMessage(message));
+    SuccessOrExit(error = NewMessageWithLinkSecurity(aRxMsg.mMessage.IsLinkSecurityEnabled(), message));
 
     switch (aRxMsg.GetType())
     {
@@ -1210,7 +1213,8 @@ Error CoapBase::ProcessBlock1Request(Msg &aRxMsg, const ResourceBlockWise &aReso
     if (msgBlockInfo.mMoreBlocks)
     {
         // Set up next response
-        VerifyOrExit(NewMessage(response) == kErrorNone, error = kErrorFailed);
+        VerifyOrExit(NewMessageWithLinkSecurity(aRxMsg.mMessage.IsLinkSecurityEnabled(), response) == kErrorNone,
+                     error = kErrorFailed);
         SuccessOrExit(error = response->Init(kTypeAck, kCodeContinue, aRxMsg.GetMessageId()));
         SuccessOrExit(error = response->WriteTokenFromMessage(aRxMsg.mMessage));
 
@@ -1252,7 +1256,7 @@ Error CoapBase::ProcessBlock2Request(Msg &aRxMsg, const ResourceBlockWise &aReso
         ExitNow();
     }
 
-    SuccessOrExit(error = NewMessage(response));
+    SuccessOrExit(error = NewMessageWithLinkSecurity(aRxMsg.mMessage.IsLinkSecurityEnabled(), response));
 
     switch (aRxMsg.GetType())
     {
@@ -2036,6 +2040,7 @@ Resource::Resource(Uri aUri, RequestHandler aHandler, void *aContext)
 Coap::Coap(Instance &aInstance)
     : CoapBase(aInstance, Coap::Transmit)
     , mSocket(aInstance, *this)
+    , mLinkSecurityEnabled(true)
 {
 }
 
@@ -2068,6 +2073,33 @@ Error Coap::Stop(void)
 
     SuccessOrExit(error = mSocket.Close());
     ClearAllRequestsAndResponses();
+
+exit:
+    return error;
+}
+
+Error Coap::NewMessageWithSettings(const otMessageSettings *aSettings, OwnedPtr<Message> &aCoapMessage)
+{
+    Error error;
+
+    SuccessOrExit(error = NewMessage(Message::Settings::From(aSettings), aCoapMessage));
+
+    if (aSettings == nullptr)
+    {
+        aCoapMessage->SetLinkSecurityEnabled(mLinkSecurityEnabled);
+    }
+
+exit:
+    return error;
+}
+
+Error Coap::SetLinkSecurityEnabled(bool aEnabled)
+{
+    Error error = kErrorNone;
+
+    VerifyOrExit(!mSocket.IsBound(), error = kErrorInvalidState);
+
+    mLinkSecurityEnabled = aEnabled;
 
 exit:
     return error;

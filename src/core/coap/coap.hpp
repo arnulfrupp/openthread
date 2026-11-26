@@ -1003,12 +1003,45 @@ public:
      */
     Error Stop(void);
 
+    /**
+     * Creates a new CoAP message.
+     *
+     * If aSettings is `nullptr`, the normal priority level is used and the link layer security is
+     * enabled unless otherwise set with SetLinkSecurityEnabled() before starting the CoAP instance.
+     *
+     * @param[in]  aSettings  A pointer to the message settings or `nullptr` to set default settings.
+     * @param[out] aMessage   An `OwnedPtr` to return the newly allocated CoAP message.
+     *
+     * @retval kErrorNone     Successfully allocated the message.
+     * @retval kErrorNoBufs   Insufficient available buffers to allocate the message.
+     */
+    Error NewMessageWithSettings(const otMessageSettings *aSettings, OwnedPtr<Message> &aCoapMessage);
+
+    /**
+     * Indicates whether or not link security is enabled.
+     *
+     * @retval TRUE   If link security is enabled.
+     * @retval FALSE  If link security is not enabled.
+     */
+    bool IsLinkSecurityEnabled(void) const { return mLinkSecurityEnabled; }
+
+    /**
+     * Enables or disables link security for CoAP communication.
+     *
+     * @param[in] aEnabled  TRUE to enable link security, FALSE to disable it.
+     *
+     * @retval kErrorNone          Successfully updated the link security setting.
+     * @retval kErrorInvalidState  The CoAP agent is already started.
+     */
+    Error SetLinkSecurityEnabled(bool aEnabled);
+
 protected:
     void HandleUdpReceive(ot::Message &aMessage, const Ip6::MessageInfo &aMessageInfo);
 
     using CoapSocket = Ip6::Udp::SocketIn<Coap, &Coap::HandleUdpReceive>;
 
     CoapSocket mSocket;
+    bool       mLinkSecurityEnabled;
 
 private:
     static Error Transmit(CoapBase &aCoapBase, ot::Message &aMessage, const Ip6::MessageInfo &aMessageInfo);
