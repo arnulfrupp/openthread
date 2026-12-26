@@ -824,7 +824,7 @@ public:
 #endif
 
 protected:
-    SecureTransport(Instance &aInstance, LinkSecurityMode aLinkSecurityEnabled, bool aDatagramTransport);
+    SecureTransport(Instance &aInstance, LinkSecurityMode aLinkSecurity, bool aDatagramTransport);
     ~SecureTransport(void) { Close(); }
 
     /**
@@ -960,11 +960,11 @@ public:
         /**
          * Initializes the `Dtls::Transport` object.
          *
-         * @param[in]  aInstance            A reference to the OpenThread instance.
-         * @param[in]  aLinkSecurityEnabled    Specifies whether to use layer two security or not.
+         * @param[in]  aInstance        A reference to the OpenThread instance.
+         * @param[in]  aLinkSecurity    Specifies whether link security is enabled or not.
          */
-        Transport(Instance &aInstance, LinkSecurityMode aLinkSecurityEnabled)
-            : SecureTransport(aInstance, aLinkSecurityEnabled, /* aDatagramTransport */ true)
+        Transport(Instance &aInstance, LinkSecurityMode aLinkSecurity)
+            : SecureTransport(aInstance, aLinkSecurity, /* aDatagramTransport */ true)
         {
         }
     };
@@ -1014,12 +1014,12 @@ public:
     /**
      * Initializes the `Tls` object.
      *
-     * @param[in]  aInstance            A reference to the OpenThread instance.
-     * @param[in]  aLinkSecurityEnabled    Specifies whether to use layer two security or not.
-     * @param[in]  aExtension           An extension providing additional configuration methods.
+     * @param[in]  aInstance       A reference to the OpenThread instance.
+     * @param[in]  aLinkSecurity   Specifies whether link security is enabled or not.
+     * @param[in]  aExtension      An extension providing additional configuration methods.
      */
-    Tls(Instance &aInstance, LinkSecurityMode aLinkSecurityEnabled, Extension &aExtension)
-        : SecureTransport(aInstance, aLinkSecurityEnabled, /* aDatagramTransport */ false)
+    Tls(Instance &aInstance, LinkSecurityMode aLinkSecurity, Extension &aExtension)
+        : SecureTransport(aInstance, aLinkSecurity, /* aDatagramTransport */ false)
         , SecureSession(*static_cast<SecureTransport *>(this))
     {
         SetExtension(aExtension);

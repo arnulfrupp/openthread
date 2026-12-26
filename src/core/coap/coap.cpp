@@ -2036,6 +2036,7 @@ Resource::Resource(Uri aUri, RequestHandler aHandler, void *aContext)
 Coap::Coap(Instance &aInstance)
     : CoapBase(aInstance, Coap::Transmit)
     , mSocket(aInstance, *this)
+    , mLinkSecurityEnabled(true)
 {
 }
 
@@ -2068,6 +2069,33 @@ Error Coap::Stop(void)
 
     SuccessOrExit(error = mSocket.Close());
     ClearAllRequestsAndResponses();
+
+exit:
+    return error;
+}
+
+Error Coap::NewMessageWithSettings(const otMessageSettings *aSettings, OwnedPtr<Message> &aCoapMessage)
+{
+    Error error;
+
+    SuccessOrExit(error = NewMessage(Message::Settings::From(aSettings), aCoapMessage));
+
+    if (aSettings == nullptr)
+    {
+        aCoapMessage->SetLinkSecurityEnabled(mLinkSecurityEnabled);
+    }
+    
+exit:
+    return error;
+}
+
+Error Coap::SetLinkSecurityEnabled(bool aEnabled)
+{
+    Error error = kErrorNone;
+
+    VerifyOrExit(!mSocket.IsBound(), error = kErrorInvalidState);
+
+    mLinkSecurityEnabled = aEnabled;
 
 exit:
     return error;

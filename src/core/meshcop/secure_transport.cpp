@@ -734,8 +734,8 @@ const char *SecureSession::StateToString(State aState)
 //---------------------------------------------------------------------------------------------------------------------
 // SecureTransport
 
-SecureTransport::SecureTransport(Instance &aInstance, LinkSecurityMode aLinkSecurityEnabled, bool aDatagramTransport)
-    : mLinkSecurityEnabled(aLinkSecurityEnabled)
+SecureTransport::SecureTransport(Instance &aInstance, LinkSecurityMode aLinkSecurity, bool aDatagramTransport)
+    : mLinkSecurityEnabled(aLinkSecurity)
     , mDatagramTransport(aDatagramTransport)
     , mIsOpen(false)
     , mIsClosing(false)

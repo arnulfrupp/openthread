@@ -157,11 +157,11 @@ public:
     /**
      * Initializes the `ApplicationCoapSecure`
      *
-     * @param[in]  aInstance           A reference to the OpenThread instance.
-     * @param[in]  aLinkSecurityEnabled   Specifies whether to use layer two security or not.
+     * @param[in]  aInstance       A reference to the OpenThread instance.
+     * @param[in]  aLinkSecurity   Specifies whether link security is enabled or not.
      */
-    ApplicationCoapSecure(Instance &aInstance, LinkSecurityMode aLinkSecurityEnabled)
-        : Dtls::Transport(aInstance, aLinkSecurityEnabled)
+    ApplicationCoapSecure(Instance &aInstance, LinkSecurityMode aLinkSecurity)
+        : Dtls::Transport(aInstance, aLinkSecurity)
         , Dtls::Transport::Extension(static_cast<Dtls::Transport &>(*this))
         , SecureSession(aInstance, static_cast<Dtls::Transport &>(*this))
     {
