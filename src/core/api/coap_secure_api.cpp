@@ -210,9 +210,9 @@ bool otCoapSecureIsLinkSecurityEnabled(otInstance *aInstance)
     return AsCoreType(aInstance).Get<Coap::ApplicationCoapSecure>().IsLinkSecurityEnabled();
 }
 
-otError otCoapSecureSetLayerTwoSecurity(otInstance *aInstance, bool aLayerTwoSecurity)
+otError otCoapSecureSetLinkSecurityEnabled(otInstance *aInstance, bool aLinkSecurityEnabled)
 {
-    return AsCoreType(aInstance).Get<Coap::ApplicationCoapSecure>().SetLayerTwoSecurity(aLayerTwoSecurity);
+    return AsCoreType(aInstance).Get<Coap::ApplicationCoapSecure>().SetLinkSecurityEnabled(aLinkSecurityEnabled);
 }
 
 #if OPENTHREAD_CONFIG_COAP_BLOCKWISE_TRANSFER_ENABLE
